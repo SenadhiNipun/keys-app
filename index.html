@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="si">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- the page may not send anything to any server -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keys">
+<link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<title>License keys</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f5f5f4; color: #1c1917; font: 17px/1.5 -apple-system, system-ui, sans-serif; }
+  main { max-width: 520px; margin: 0 auto; padding: calc(env(safe-area-inset-top) + 20px) 16px calc(env(safe-area-inset-bottom) + 40px); }
+  h1 { font-size: 28px; margin: 0 0 16px; } h2 { font-size: 19px; margin: 0 0 12px; } p { margin: 0 0 14px; }
+  .card { display: block; background: #fff; border: 1px solid #d9d5cf; border-radius: 14px; padding: 18px; margin-bottom: 18px; }
+  label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  input, select, textarea { width: 100%; min-height: 48px; margin-top: 5px; padding: 11px; font: inherit; font-size: 17px; font-weight: 400; border: 1px solid #a8a29e; border-radius: 10px; background: #fff; color: inherit; -webkit-appearance: none; appearance: none; }
+  textarea { font: 13px/1.4 ui-monospace, monospace; word-break: break-all; }
+  button, .button { display: block; width: 100%; min-height: 50px; padding: 12px; font: inherit; font-weight: 600; text-align: center; text-decoration: none; border: 0; border-radius: 12px; background: #c2410c; color: #fff; margin-bottom: 10px; }
+  .plain { background: #e7e5e4; color: #1c1917; } button:disabled { opacity: .5; }
+  .error { color: #b91c1c; font-weight: 600; margin: 4px 0 0; } .error:empty { display: none; }
+  ul { list-style: none; margin: 0; padding: 0; } li { padding: 10px 0; border-top: 1px solid #e7e5e4; } li:first-child { border: 0; }
+  li button { all: unset; display: block; font-weight: 600; color: #c2410c; padding: 4px 0; } small { color: #57534e; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body><main>
+  <h1>License keys</h1>
+  <section class="card" id="setup" hidden>
+    <p>Mac එකෙන් එවපු <b>phone-key.json</b> file එක තෝරන්න.</p>
+    <label>Key file<input type="file" id="file" accept=".json,application/json"></label><p class="error" role="alert"></p>
+  </section>
+  <form class="card" id="unlock" hidden>
+    <button type="button" id="face">Face ID එකෙන් open කරන්න</button>
+    <label>Password<input type="password" id="password" required autocomplete="current-password"></label>
+    <button>Open</button><p class="error" role="alert"></p>
+  </form>
+  <div id="main" hidden>
+    <section class="card" id="face-setup" hidden>
+      <p>ඊළඟ පාර ඉඳන් password එක නැතුව Face ID එකෙන් open කරන්න.</p>
+      <button type="button" id="face-on">Face ID දාන්න</button><p class="error" role="alert"></p>
+    </section>
+    <form class="card" id="make">
+      <label>Computer code<input name="machine" required placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+      <label>කාටද? (seller / restaurant නම)<input name="who" list="names" required maxlength="80" autocomplete="off"></label><datalist id="names"></datalist>
+      <label>එයාගේ phone number<input name="phone" type="tel" maxlength="30" autocomplete="off"></label>
+      <label>වර්ගය<select name="type"><option value="DEMO">Demo – seller ට</option><option value="FULL">Full – සල්ලි ගෙවපු restaurant එකට</option></select></label>
+      <label>දවස් ගණන<input name="days" type="number" inputmode="numeric" min="1" max="3650" value="14"><small id="hint" hidden>හිස්ව තිබ්බොත් හැමදාටම. මාසික නම් 30.</small></label>
+      <button>Key එක හදන්න</button><p class="error" role="alert"></p>
+    </form>
+    <section class="card" id="result" hidden>
+      <label><span id="for"></span><textarea id="key" rows="7" readonly></textarea></label>
+      <a class="button" id="wa" target="_blank" rel="noreferrer">WhatsApp එකෙන් යවන්න</a><button type="button" class="plain" id="copy">Copy</button>
+    </section>
+    <section class="card"><h2>මේ phone එකෙන් දීපු keys</h2><ul id="list"></ul></section>
+    <button type="button" class="plain" id="lock">Lock කරන්න</button><button type="button" class="plain" id="remove">Phone එකෙන් key file එක අයින් කරන්න</button>
+  </div>
+</main><script type="module" src="app.js"></script></body></html>
