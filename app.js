@@ -55,17 +55,17 @@ $('#face-on').onclick = async () => {
 const form = $('#make');
 // a name used before fills in its phone number
 form.who.oninput = () => { const old = read('issued', []).find((k) => k.name === form.who.value.trim()); if (old?.phone) form.phone.value = old.phone; };
-form.type.onchange = () => { const full = form.type.value === 'FULL'; form.days.value = full ? '' : '14'; $('#hint').hidden = !full; };
+form.type.onchange = () => { $('#days-box').hidden = form.type.value === 'TEST'; const full = form.type.value === 'FULL'; form.days.value = full ? '' : '14'; $('#hint').hidden = !full; };
 form.onsubmit = async (e) => {
   e.preventDefault();
   const err = form.querySelector('.error'); err.textContent = '';
-  const machine = cleanCode(form.machine.value), who = form.who.value.trim(), days = form.days.value === '' ? null : Number(form.days.value), type = form.type.value;
+  const machine = cleanCode(form.machine.value), who = form.who.value.trim(), days = form.days.value === '' ? null : Number(form.days.value), test = form.type.value === 'TEST', type = test ? 'DEMO' : form.type.value;
   if (!machine) return void (err.textContent = 'Computer code එක වැරදියි. අකුරු සහ ඉලක්කම් 12ක් තියෙන්න ඕන.');
   if (!who) return void (err.textContent = 'කාටද කියලා දාන්න.');
   if (days === null ? type === 'DEMO' : !Number.isInteger(days) || days < 1 || days > 3650) return void (err.textContent = 'දවස් ගණන 1 – 3650 අතර දාන්න.');
   const { owner } = read('key', null), issued = Date.now();
   const id = [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const payload = { id, type, machine, name: who.slice(0, 80), issued, expires: days ? issued + days * DAY : null, owner: owner.name, ownerPhone: owner.phone };
+  const payload = { id, type, machine, name: who.slice(0, 80), issued, expires: test ? issued + 5 * 60_000 : days ? issued + days * DAY : null, owner: owner.name, ownerPhone: owner.phone };
   try {
     const entry = { ...payload, phone: form.phone.value.trim(), key: await makeKey(payload, signing) };
     write('issued', [entry, ...read('issued', [])]);
