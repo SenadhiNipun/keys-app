@@ -55,19 +55,20 @@ $('#face-on').onclick = async () => {
 const form = $('#make');
 // a name used before fills in its phone number
 form.who.oninput = () => { const old = read('issued', []).find((k) => k.name === form.who.value.trim()); if (old?.phone) form.phone.value = old.phone; };
-form.type.onchange = () => { $('#days-box').hidden = form.type.value === 'TEST'; const full = form.type.value === 'FULL'; form.days.value = full ? '' : '14'; $('#hint').hidden = !full; };
+form.type.onchange = () => { $('#days-box').hidden = form.type.value === 'TEST'; const ty = form.type.value; form.days.value = { MONTHLY: '30', FULL: '' }[ty] ?? '14'; form.phone.required = ty === 'MONTHLY' || ty === 'FULL'; $('#hint').textContent = { FULL: 'හිස්ව තිබ්බොත් හැමදාටම.', MONTHLY: 'පළවෙනි මාසේ. ඊට පස්සේ admin page එකෙන් "ගෙව්වා" ඔබන්න.' }[ty] ?? ''; };
 form.onsubmit = async (e) => {
   e.preventDefault();
   const err = form.querySelector('.error'); err.textContent = '';
-  const machine = cleanCode(form.machine.value), who = form.who.value.trim(), days = form.days.value === '' ? null : Number(form.days.value), test = form.type.value === 'TEST', type = test ? 'DEMO' : form.type.value;
+  const machine = cleanCode(form.machine.value), who = form.who.value.trim(), days = form.days.value === '' ? null : Number(form.days.value), test = form.type.value === 'TEST', monthly = form.type.value === 'MONTHLY', phone = form.phone.value.trim(), type = test ? 'DEMO' : monthly ? 'FULL' : form.type.value;
   if (!machine) return void (err.textContent = 'Computer code එක වැරදියි. අකුරු සහ ඉලක්කම් 12ක් තියෙන්න ඕන.');
   if (!who) return void (err.textContent = 'කාටද කියලා දාන්න.');
-  if (days === null ? type === 'DEMO' : !Number.isInteger(days) || days < 1 || days > 3650) return void (err.textContent = 'දවස් ගණන 1 – 3650 අතර දාන්න.');
+  if (type === 'FULL' && !phone) return void (err.textContent = 'Restaurant එකේ phone number එක දාන්න.');
+  if (days === null ? type === 'DEMO' || monthly : !Number.isInteger(days) || days < 1 || days > 3650) return void (err.textContent = 'දවස් ගණන 1 – 3650 අතර දාන්න.');
   const { owner } = read('key', null), issued = Date.now();
   const id = [...crypto.getRandomValues(new Uint8Array(4))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const payload = { id, type, machine, name: who.slice(0, 80), issued, expires: test ? issued + 5 * 60_000 : days ? issued + days * DAY : null, owner: owner.name, ownerPhone: owner.phone };
+  const payload = { id, type, ...(monthly ? { plan: 'MONTHLY' } : {}), machine, name: who.slice(0, 80), phone, issued, expires: test ? issued + 5 * 60_000 : days ? issued + days * DAY : null, owner: owner.name, ownerPhone: owner.phone };
   try {
-    const entry = { ...payload, phone: form.phone.value.trim(), key: await makeKey(payload, signing) };
+    const entry = { ...payload, key: await makeKey(payload, signing) };
     write('issued', [entry, ...read('issued', [])]);
     show(entry); list();
   } catch (x) { err.textContent = x.message; }
@@ -75,7 +76,7 @@ form.onsubmit = async (e) => {
 
 function show(k) {
   $('#result').hidden = false;
-  $('#for').textContent = `${k.name} – ${k.type} – ${k.machine}`;
+  $('#for').textContent = `${k.name} – ${k.plan ?? k.type} – ${k.machine}`;
   $('#key').value = k.key;
   $('#wa').href = `https://wa.me/${k.phone.replace(/\D/g, '').replace(/^0/, '94')}?text=${encodeURIComponent(`Restaurant POS license key (${k.name}):\n\n${k.key}`)}`;
   $('#result').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -85,7 +86,7 @@ function list() {
   $('#list').replaceChildren(...read('issued', []).map((k) => {
     const li = document.createElement('li'), b = document.createElement('button'), s = document.createElement('small');
     b.type = 'button'; b.textContent = k.name; b.onclick = () => show(k);
-    s.textContent = `${k.type} · ${k.machine} · ${date(k.issued)} → ${date(k.expires)}`;
+    s.textContent = `${k.plan ?? k.type} · ${k.machine} · ${date(k.issued)} → ${date(k.expires)}`;
     li.append(b, s); return li;
   }));
 }
